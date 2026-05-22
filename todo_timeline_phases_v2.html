@@ -1,0 +1,502 @@
+
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+.wrap{width:100%;font-family:'Be Vietnam Pro',sans-serif;background:#f5f4f0;padding:2rem;min-height:100vh;}
+.top h2{font-size:26px;font-weight:600;color:#1a1a18;margin-bottom:6px;}
+.top p{font-size:15px;color:#888780;margin-bottom:1.5rem;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;}
+.sc{background:#fff;border-radius:10px;padding:14px 16px;border:0.5px solid #ddd9ce;}
+.sc-l{font-size:12px;color:#888780;margin-bottom:4px;font-weight:500;}
+.sc-v{font-size:24px;font-weight:600;color:#1a1a18;}
+.sc-s{font-size:11px;color:#b4b2a9;margin-top:2px;}
+.tabs{display:flex;gap:4px;margin-bottom:1.5rem;background:#ede9e0;border-radius:10px;padding:4px;width:fit-content;}
+.tab{font-size:13px;font-weight:500;padding:7px 20px;border-radius:7px;border:none;background:transparent;color:#888780;cursor:pointer;transition:all 0.15s;font-family:'Be Vietnam Pro',sans-serif;}
+.tab:hover{color:#444441;}
+.tab.active{background:#fff;color:#1a1a18;box-shadow:0 1px 3px rgba(0,0,0,0.08);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.filter-bar{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap;align-items:center;}
+.filter-bar span{font-size:13px;color:#b4b2a9;}
+.fbtn{font-size:13px;padding:5px 14px;border-radius:20px;border:1px solid #ddd9ce;background:#fff;color:#888780;cursor:pointer;transition:all 0.15s;font-family:'Be Vietnam Pro',sans-serif;}
+.fbtn:hover{background:#f5f4f0;border-color:#b4b2a9;color:#444441;}
+.fbtn.active{background:#1a1a18;color:#fff;border-color:#1a1a18;}
+.sec-label{font-size:11px;font-weight:600;color:#b4b2a9;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;}
+.main-tasks{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start;}
+.main-tl{display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start;}
+
+/* phase prio panel */
+.phase-panel{display:flex;flex-direction:column;gap:10px;}
+.phase-block{background:#fff;border-radius:12px;padding:14px;border:1px solid #ddd9ce;}
+.phase-block-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #ede9e0;}
+.phase-badge{font-size:12px;font-weight:600;padding:3px 12px;border-radius:20px;}
+.ph1-badge{background:#eeedfe;color:#534AB7;}
+.ph2-badge{background:#e1f5ee;color:#0F6E56;}
+.ph3-badge{background:#faece7;color:#993C1D;}
+.ph4-badge{background:#faeeda;color:#854F0B;}
+.phase-cnt{margin-left:auto;font-size:11px;color:#b4b2a9;background:#f5f4f0;border:1px solid #ddd9ce;border-radius:20px;padding:2px 8px;}
+.drop-zone{min-height:60px;border-radius:8px;border:1.5px dashed #ddd9ce;padding:5px;display:flex;flex-direction:column;gap:5px;transition:background 0.15s,border-color 0.15s;}
+.drop-zone.drag-over{background:#f0f7ff;border-color:#7ab3e8;}
+.drop-empty{font-size:12px;color:#ccc9c0;text-align:center;padding:14px 0;pointer-events:none;user-select:none;}
+.pcard{background:#f5f4f0;border:1px solid #ddd9ce;border-radius:8px;padding:8px 10px;cursor:grab;user-select:none;display:flex;align-items:flex-start;gap:7px;transition:border-color 0.15s;}
+.pcard:hover{border-color:#b4b2a9;}
+.pcard.dragging{opacity:0.4;}
+.drag-h{color:#ccc9c0;font-size:12px;margin-top:1px;flex-shrink:0;}
+.pcard:hover .drag-h{color:#888780;}
+.pcard-text{font-size:12px;color:#2c2c2a;line-height:1.4;flex:1;}
+.pcard-grp{font-size:10px;color:#b4b2a9;margin-top:2px;}
+
+/* source cards */
+.right-cols{display:grid;grid-template-columns:1fr;gap:10px;}
+.col{background:#fff;border-radius:12px;padding:14px;border:1px solid #ddd9ce;}
+.col-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #ede9e0;}
+.col-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.col-title{font-size:11px;font-weight:600;color:#888780;text-transform:uppercase;letter-spacing:0.06em;flex:1;}
+.col-cnt{font-size:11px;color:#b4b2a9;background:#f5f4f0;border:1px solid #ddd9ce;border-radius:20px;padding:2px 8px;}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:7px;}
+.source-zone{border-radius:8px;min-height:40px;transition:background 0.15s;}
+.source-zone.drag-over{background:#f0f7ff;outline:1.5px dashed #7ab3e8;border-radius:8px;}
+.card{background:#fff;border:1px solid #ddd9ce;border-radius:8px;padding:11px 12px;cursor:grab;user-select:none;display:flex;flex-direction:column;transition:border-color 0.15s;}
+.card:hover{border-color:#b4b2a9;}
+.card.dragging{opacity:0.4;}
+.card.in-prio{border:1.5px solid #7ab3e8;background:#f5f9ff;}
+.card-title{font-size:14px;color:#1a1a18;line-height:1.5;margin-bottom:7px;flex:1;}
+.card-meta{display:flex;gap:5px;flex-wrap:wrap;}
+.tag{font-size:11px;padding:2px 8px;border-radius:20px;white-space:nowrap;font-weight:500;}
+.tc{background:#fde8e2;color:#c0391b;}.ta{background:#fef3e0;color:#a05c0a;}.tb{background:#e6f0fb;color:#1a5fa8;}
+.tg{background:#f0efe8;color:#5f5e5a;border:1px solid #ddd9ce;}.tt{background:#e0f5ec;color:#0d6b4f;}
+.tp{background:#eeedfe;color:#4a42b0;}.tn{background:#eaf3de;color:#3a6d10;}
+
+/* TIMELINE */
+.tl-outer{overflow-x:auto;}
+.tl-table{border-collapse:collapse;width:100%;table-layout:fixed;}
+.tl-table th,.tl-table td{border:0.5px solid #ede9e0;vertical-align:top;}
+.th-corner{background:#f9f8f5;width:110px;min-width:110px;padding:8px 10px;font-size:11px;color:#b4b2a9;font-weight:500;text-align:left;vertical-align:middle;}
+.th-month{background:#f9f8f5;text-align:center;font-size:12px;font-weight:600;color:#1a1a18;padding:10px 8px;}
+.th-week{background:#f9f8f5;text-align:center;font-size:11px;font-weight:500;color:#888780;padding:8px 6px;width:130px;min-width:130px;}
+.th-week.now{background:#fef3e0;color:#a05c0a;}
+.td-row-label{background:#f9f8f5;padding:10px 12px;width:110px;min-width:110px;vertical-align:middle;}
+.td-row-label span{font-size:11px;font-weight:600;color:#444441;text-transform:uppercase;letter-spacing:0.05em;}
+.td-phase-cell{padding:5px 4px;background:#fafaf8;vertical-align:middle;height:36px;}
+.td-week-cell{padding:8px;min-height:90px;vertical-align:top;transition:background 0.12s;width:130px;min-width:130px;}
+.td-week-cell.drag-over{background:#eef5ff;outline:1.5px dashed #7ab3e8;}
+.tl-chip{border-radius:6px;padding:6px 8px;font-size:12px;line-height:1.35;margin-bottom:5px;cursor:grab;user-select:none;display:flex;align-items:flex-start;gap:5px;transition:opacity 0.15s;}
+.tl-chip:last-child{margin-bottom:0;}
+.tl-chip.dragging{opacity:0.3;}
+.chip-p0{background:#fde8e2;color:#c0391b;border-left:3px solid #c0391b;}
+.chip-p1{background:#fef3e0;color:#a05c0a;border-left:3px solid #e8a020;}
+.chip-p2{background:#e6f0fb;color:#1a5fa8;border-left:3px solid #4a90d9;}
+.chip-none{background:#f5f4f0;color:#888780;border-left:3px solid #ddd9ce;}
+.chip-remove{margin-left:auto;cursor:pointer;opacity:0;font-size:10px;flex-shrink:0;padding-left:3px;}
+.tl-chip:hover .chip-remove{opacity:0.5;}
+.chip-remove:hover{opacity:1!important;}
+
+/* unscheduled pool chips */
+.pool-chip{border-radius:6px;padding:7px 10px;font-size:12px;cursor:grab;user-select:none;display:flex;align-items:center;gap:6px;transition:border-color 0.15s;}
+.pool-chip:hover{border-color:#b4b2a9;}
+.pool-chip.dragging{opacity:0.4;}
+.pch-ph1{background:#eeedfe;color:#534AB7;border:1px solid #c8c4f0;}
+.pch-ph2{background:#e1f5ee;color:#0F6E56;border:1px solid #9fe1cb;}
+.pch-ph3{background:#faece7;color:#993C1D;border:1px solid #f0997b;}
+.pch-ph4{background:#faeeda;color:#854F0B;border:1px solid #fac775;}
+.pch-none{background:#f5f4f0;color:#888780;border:1px solid #ddd9ce;}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <h2>Roadmap 3 tháng — CDG</h2>
+    <p>Sắp xếp task theo phase & timeline theo tuần</p>
+  </div>
+  <div class="stats">
+    <div class="sc"><div class="sc-l">Tổng đầu việc</div><div class="sc-v">19</div><div class="sc-s">tasks</div></div>
+    <div class="sc"><div class="sc-l">Đã vào phase</div><div class="sc-v" style="color:#534AB7;" id="cnt-sorted">0</div><div class="sc-s">/ 19</div></div>
+    <div class="sc"><div class="sc-l">Trên timeline</div><div class="sc-v" style="color:#0d6b4f;" id="cnt-tl">0</div><div class="sc-s">tasks</div></div>
+    <div class="sc"><div class="sc-l">Chưa xếp</div><div class="sc-v" id="cnt-unsorted">19</div><div class="sc-s">tasks</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('tasks',this)">Đầu việc</button>
+    <button class="tab" onclick="switchTab('timeline',this)">Timeline</button>
+  </div>
+
+  <!-- TAB: TASKS -->
+  <div class="tab-content active" id="tab-tasks">
+    <div class="filter-bar">
+      <span>Lọc:</span>
+      <button class="fbtn active" onclick="filterAll(this)">Tất cả</button>
+      <button class="fbtn" onclick="filterTag(this,'tracking')">Tracking</button>
+      <button class="fbtn" onclick="filterTag(this,'ux')">UX/UI</button>
+      <button class="fbtn" onclick="filterTag(this,'tech')">Tech</button>
+      <button class="fbtn" onclick="filterTag(this,'growth')">Growth</button>
+      <button class="fbtn" onclick="filterTag(this,'research')">Research</button>
+    </div>
+    <div class="main-tasks">
+      <!-- LEFT: 4 phase zones -->
+      <div class="phase-panel">
+        <div class="sec-label">Bảng ưu tiên theo phase</div>
+        <div class="phase-block">
+          <div class="phase-block-head"><span class="phase-badge ph1-badge">Phase 1</span><span class="phase-cnt" id="pc-ph1">0</span></div>
+          <div class="drop-zone" id="zone-ph1" ondragover="onOver(event)" ondragleave="onLeave(event)" ondrop="onDropZone(event,'ph1')"><div class="drop-empty" id="empty-ph1">Kéo task vào đây</div></div>
+        </div>
+        <div class="phase-block">
+          <div class="phase-block-head"><span class="phase-badge ph2-badge">Phase 2</span><span class="phase-cnt" id="pc-ph2">0</span></div>
+          <div class="drop-zone" id="zone-ph2" ondragover="onOver(event)" ondragleave="onLeave(event)" ondrop="onDropZone(event,'ph2')"><div class="drop-empty" id="empty-ph2">Kéo task vào đây</div></div>
+        </div>
+        <div class="phase-block">
+          <div class="phase-block-head"><span class="phase-badge ph3-badge">Phase 3</span><span class="phase-cnt" id="pc-ph3">0</span></div>
+          <div class="drop-zone" id="zone-ph3" ondragover="onOver(event)" ondragleave="onLeave(event)" ondrop="onDropZone(event,'ph3')"><div class="drop-empty" id="empty-ph3">Kéo task vào đây</div></div>
+        </div>
+        <div class="phase-block">
+          <div class="phase-block-head"><span class="phase-badge ph4-badge">Phase 4</span><span class="phase-cnt" id="pc-ph4">0</span></div>
+          <div class="drop-zone" id="zone-ph4" ondragover="onOver(event)" ondragleave="onLeave(event)" ondrop="onDropZone(event,'ph4')"><div class="drop-empty" id="empty-ph4">Kéo task vào đây</div></div>
+        </div>
+      </div>
+      <!-- RIGHT: source cards -->
+      <div>
+        <div class="sec-label">Đầu việc theo nhóm</div>
+        <div class="right-cols" id="board-cols">
+          <div class="col"><div class="col-head"><div class="col-dot" style="background:#e24b4a;"></div><span class="col-title">Tracking & Analytics</span><span class="col-cnt">4</span></div><div class="cards-grid source-zone" ondragover="onOverSource(event)" ondragleave="onLeaveSource(event)" ondrop="onDropSource(event)"><div class="card" draggable="true" data-id="t1" data-tags="tracking" data-label="Define & sắp xếp lại tracking" data-grp="Tracking" ondragstart="onDragCard(event)"><div class="card-title">Define & sắp xếp lại tracking (loại bỏ thừa)</div><div class="card-meta"><span class="tag tg">tracking</span></div></div><div class="card" draggable="true" data-id="t2" data-tags="tracking" data-label="Thêm tracking thời gian kết nối" data-grp="Tracking" ondragstart="onDragCard(event)"><div class="card-title">Thêm tracking thời gian kết nối & sử dụng (HEART)</div><div class="card-meta"><span class="tag tg">tracking</span></div></div><div class="card" draggable="true" data-id="t3" data-tags="tracking tech" data-label="Log fail state Blue & Bridge" data-grp="Tracking" ondragstart="onDragCard(event)"><div class="card-title">Log fail state Blue & Bridge — define loại lỗi</div><div class="card-meta"><span class="tag tb">tech</span></div></div><div class="card" draggable="true" data-id="t4" data-tags="tracking research" data-label="Nghiên cứu BigQuery cho DA" data-grp="Tracking" ondragstart="onDragCard(event)"><div class="card-title">Nghiên cứu BigQuery cho DA</div><div class="card-meta"><span class="tag tt">research</span></div></div></div></div>
+          <div class="col"><div class="col-head"><div class="col-dot" style="background:#378add;"></div><span class="col-title">Onboarding & Connect</span><span class="col-cnt">3</span></div><div class="cards-grid source-zone" ondragover="onOverSource(event)" ondragleave="onLeaveSource(event)" ondrop="onDropSource(event)"><div class="card" draggable="true" data-id="o1" data-tags="ux" data-label="Làm Onboarding mới" data-grp="Onboarding" ondragstart="onDragCard(event)"><div class="card-title">Làm Onboarding mới — màn đơn + kết nối</div><div class="card-meta"><span class="tag tp">ux</span></div></div><div class="card" draggable="true" data-id="o2" data-tags="ux research" data-label="Breakdown journey connect" data-grp="Onboarding" ondragstart="onDragCard(event)"><div class="card-title">Kiểm tra & breakdown journey connect</div><div class="card-meta"><span class="tag tp">ux</span><span class="tag tt">research</span></div></div><div class="card" draggable="true" data-id="o3" data-tags="research ux" data-label="Làm UT cho sản phẩm" data-grp="Onboarding" ondragstart="onDragCard(event)"><div class="card-title">Làm UT cho sản phẩm (định tính)</div><div class="card-meta"><span class="tag tt">research</span></div></div></div></div>
+          <div class="col"><div class="col-head"><div class="col-dot" style="background:#1d9e75;"></div><span class="col-title">Product & UX</span><span class="col-cnt">5</span></div><div class="cards-grid source-zone" ondragover="onOverSource(event)" ondragleave="onLeaveSource(event)" ondrop="onDropSource(event)"><div class="card" draggable="true" data-id="p1" data-tags="ux growth" data-label="Tối ưu Paywall" data-grp="Product & UX" ondragstart="onDragCard(event)"><div class="card-title">Tối ưu Paywall</div><div class="card-meta"><span class="tag tn">growth</span></div></div><div class="card" draggable="true" data-id="p2" data-tags="ux" data-label="Update Clean UI" data-grp="Product & UX" ondragstart="onDragCard(event)"><div class="card-title">Update Clean UI</div><div class="card-meta"><span class="tag tp">ux</span></div></div><div class="card" draggable="true" data-id="p3" data-tags="ux" data-label="Quick Mode (HuePro)" data-grp="Product & UX" ondragstart="onDragCard(event)"><div class="card-title">Làm Quick Mode (giống HuePro)</div><div class="card-meta"><span class="tag tp">ux</span></div></div><div class="card" draggable="true" data-id="p4" data-tags="ux growth" data-label="CSAT + Survey InApp" data-grp="Product & UX" ondragstart="onDragCard(event)"><div class="card-title">Thêm CSAT + Survey InApp</div><div class="card-meta"><span class="tag tn">growth</span></div></div><div class="card" draggable="true" data-id="p5" data-tags="ux" data-label="Suggest màu cho User" data-grp="Product & UX" ondragstart="onDragCard(event)"><div class="card-title">Suggest màu cho User</div><div class="card-meta"><span class="tag tp">ux</span></div></div></div></div>
+          <div class="col"><div class="col-head"><div class="col-dot" style="background:#7f77dd;"></div><span class="col-title">Engineering & Tech</span><span class="col-cnt">5</span></div><div class="cards-grid source-zone" ondragover="onOverSource(event)" ondragleave="onLeaveSource(event)" ondrop="onDropSource(event)"><div class="card" draggable="true" data-id="e1" data-tags="tech" data-label="Tách prod & staging" data-grp="Engineering" ondragstart="onDragCard(event)"><div class="card-title">Tách prod & staging (2 bản riêng)</div><div class="card-meta"><span class="tag tb">tech</span></div></div><div class="card" draggable="true" data-id="e2" data-tags="tech research" data-label="Tối ưu BLE với Bridge" data-grp="Engineering" ondragstart="onDragCard(event)"><div class="card-title">Nghiên cứu tối ưu BLE với Bridge (HuePro)</div><div class="card-meta"><span class="tag tt">research</span></div></div><div class="card" draggable="true" data-id="e3" data-tags="tech" data-label="Widget + Live Activity" data-grp="Engineering" ondragstart="onDragCard(event)"><div class="card-title">Widget + Live Activity</div><div class="card-meta"><span class="tag tb">tech</span></div></div><div class="card" draggable="true" data-id="e4" data-tags="tech" data-label="Thêm các đèn mới" data-grp="Engineering" ondragstart="onDragCard(event)"><div class="card-title">Thêm các đèn mới</div><div class="card-meta"><span class="tag tb">tech</span></div></div><div class="card" draggable="true" data-id="e5" data-tags="tech" data-label="Lưu trạng thái đèn BLE" data-grp="Engineering" ondragstart="onDragCard(event)"><div class="card-title">Lưu trạng thái đèn gần nhất cho BLE</div><div class="card-meta"><span class="tag tb">tech</span></div></div></div></div>
+          <div class="col"><div class="col-head"><div class="col-dot" style="background:#ba7517;"></div><span class="col-title">Strategy & Planning</span><span class="col-cnt">2</span></div><div class="cards-grid source-zone" ondragover="onOverSource(event)" ondragleave="onLeaveSource(event)" ondrop="onDropSource(event)"><div class="card" draggable="true" data-id="s1" data-tags="growth research" data-label="Phase Plan → metrics → benchmark" data-grp="Strategy" ondragstart="onDragCard(event)"><div class="card-title">Lập Phase Plan → xác định metrics → nâng benchmark</div><div class="card-meta"><span class="tag tn">growth</span></div></div><div class="card" draggable="true" data-id="s2" data-tags="growth tracking" data-label="Define lỗi Blue & Bridge" data-grp="Strategy" ondragstart="onDragCard(event)"><div class="card-title">Define loại lỗi Blue & Bridge + log fail state</div><div class="card-meta"><span class="tag tg">tracking</span></div></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: TIMELINE -->
+  <div class="tab-content" id="tab-timeline">
+    <div class="main-tl">
+      <!-- LEFT: unscheduled pool -->
+      <div>
+        <div class="sec-label">Chưa lên lịch</div>
+        <div style="background:#fff;border-radius:12px;border:1px solid #ddd9ce;padding:14px;margin-bottom:16px;">
+          <div id="unscheduled-pool" style="display:flex;flex-direction:column;gap:6px;min-height:48px;">
+            <div style="font-size:12px;color:#ccc9c0;text-align:center;padding:8px 0;" id="pool-empty">Kéo task vào Phase trước</div>
+          </div>
+        </div>
+        <div class="sec-label">Tóm tắt theo phase</div>
+        <div id="tl-summary" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+      <!-- RIGHT: timeline -->
+      <div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+          <div class="sec-label" style="margin-bottom:0;">Timeline theo tuần</div>
+          <div style="display:flex;gap:10px;margin-left:auto;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:#888780;"><div style="width:10px;height:10px;background:#eeedfe;border-left:2px solid #534AB7;border-radius:2px;"></div>Phase 1</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:#888780;"><div style="width:10px;height:10px;background:#e1f5ee;border-left:2px solid #0F6E56;border-radius:2px;"></div>Phase 2</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:#888780;"><div style="width:10px;height:10px;background:#faece7;border-left:2px solid #993C1D;border-radius:2px;"></div>Phase 3</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:#888780;"><div style="width:10px;height:10px;background:#faeeda;border-left:2px solid #854F0B;border-radius:2px;"></div>Phase 4</div>
+          </div>
+        </div>
+        <div class="tl-outer"><table class="tl-table" id="tl-table"></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_TASKS=[
+  {id:'t1',label:'Define & sắp xếp lại tracking',grp:'Tracking'},
+  {id:'t2',label:'Thêm tracking thời gian kết nối',grp:'Tracking'},
+  {id:'t3',label:'Log fail state Blue & Bridge',grp:'Tracking'},
+  {id:'t4',label:'BigQuery cho DA',grp:'Tracking'},
+  {id:'o1',label:'Onboarding mới — màn đơn + kết nối',grp:'Onboarding'},
+  {id:'o2',label:'Breakdown journey connect',grp:'Onboarding'},
+  {id:'o3',label:'UT cho sản phẩm (định tính)',grp:'Onboarding'},
+  {id:'p1',label:'Tối ưu Paywall',grp:'Product & UX'},
+  {id:'p2',label:'Update Clean UI',grp:'Product & UX'},
+  {id:'p3',label:'Quick Mode (HuePro)',grp:'Product & UX'},
+  {id:'p4',label:'CSAT + Survey InApp',grp:'Product & UX'},
+  {id:'p5',label:'Suggest màu cho User',grp:'Product & UX'},
+  {id:'e1',label:'Tách prod & staging',grp:'Engineering'},
+  {id:'e2',label:'Tối ưu BLE với Bridge',grp:'Engineering'},
+  {id:'e3',label:'Widget + Live Activity',grp:'Engineering'},
+  {id:'e4',label:'Thêm các đèn mới',grp:'Engineering'},
+  {id:'e5',label:'Lưu trạng thái đèn BLE',grp:'Engineering'},
+  {id:'s1',label:'Phase Plan → metrics → benchmark',grp:'Strategy'},
+  {id:'s2',label:'Define lỗi Blue & Bridge',grp:'Strategy'},
+];
+const WEEKS=[
+  {wi:0,m:'Tháng 5',label:'T1\n28/4–4/5'},
+  {wi:1,m:'Tháng 5',label:'T2\n5–11/5'},
+  {wi:2,m:'Tháng 5',label:'T3\n12–18/5'},
+  {wi:3,m:'Tháng 5',label:'T4\n19–25/5'},
+  {wi:4,m:'Tháng 6',label:'T1\n26/5–1/6'},
+  {wi:5,m:'Tháng 6',label:'T2\n2–8/6'},
+  {wi:6,m:'Tháng 6',label:'T3\n9–15/6'},
+  {wi:7,m:'Tháng 6',label:'T4\n16–22/6'},
+  {wi:8,m:'Tháng 7',label:'T1\n23–29/6'},
+  {wi:9,m:'Tháng 7',label:'T2\n30/6–6/7'},
+  {wi:10,m:'Tháng 7',label:'T3\n7–13/7'},
+  {wi:11,m:'Tháng 7',label:'T4\n14–20/7'},
+];
+const PHASE_CFG=[
+  {id:'ph1',label:'Phase 1',color:'#534AB7',bg:'#eeedfe',border:'#c8c4f0',start:0,end:2},
+  {id:'ph2',label:'Phase 2',color:'#0F6E56',bg:'#e1f5ee',border:'#9fe1cb',start:3,end:5},
+  {id:'ph3',label:'Phase 3',color:'#993C1D',bg:'#faece7',border:'#f0997b',start:6,end:8},
+  {id:'ph4',label:'Phase 4',color:'#854F0B',bg:'#faeeda',border:'#fac775',start:9,end:11},
+];
+let phases=PHASE_CFG.map(p=>({...p}));
+
+// prioMap[taskId] = {pcard, phase:'ph1'|'ph2'|'ph3'|'ph4'}
+const prioMap={};
+// tlMap[taskId] = {wi}
+const tlMap={};
+
+let draggedCard=null,draggedPcard=null,draggedChip=null,draggedPool=null;
+let resizing=null;
+
+// ── TAB ──────────────────────────────────────────────────
+function switchTab(id,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+  if(id==='timeline') renderTimeline();
+}
+
+// ── RENDER TIMELINE ──────────────────────────────────────
+function renderTimeline(){
+  buildSummary();
+  buildPool();
+  buildTable();
+}
+
+function buildSummary(){
+  const el=document.getElementById('tl-summary');
+  el.innerHTML='';
+  phases.forEach(ph=>{
+    const tasks=Object.keys(prioMap).filter(id=>prioMap[id].phase===ph.id);
+    const block=document.createElement('div');
+    block.style.cssText=`background:#fff;border-radius:10px;border:1px solid #ddd9ce;padding:12px 14px;`;
+    block.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="font-size:12px;font-weight:600;color:${ph.color};background:${ph.bg};padding:2px 10px;border-radius:20px;">${ph.label}</span><span style="margin-left:auto;font-size:11px;color:#b4b2a9;">${tasks.length} tasks</span></div>`;
+    const list=document.createElement('div');
+    list.style.cssText='display:flex;flex-direction:column;gap:4px;';
+    tasks.forEach(id=>{
+      const t=ALL_TASKS.find(x=>x.id===id);
+      if(!t) return;
+      const inTl=tlMap[id]!==undefined;
+      const d=document.createElement('div');
+      d.style.cssText=`font-size:11px;color:${inTl?ph.color:'#b4b2a9'};background:${inTl?ph.bg:'#f5f4f0'};border:1px solid ${inTl?ph.border:'#ddd9ce'};border-radius:5px;padding:4px 8px;`;
+      d.textContent=(inTl?'✓ ':'')+t.label;
+      list.appendChild(d);
+    });
+    block.appendChild(list);
+    el.appendChild(block);
+  });
+}
+
+function buildPool(){
+  const pool=document.getElementById('unscheduled-pool');
+  pool.innerHTML='';
+  const inPrio=Object.keys(prioMap);
+  if(inPrio.length===0){pool.innerHTML='<div style="font-size:12px;color:#ccc9c0;text-align:center;padding:8px 0;">Kéo task vào Phase trước</div>';return;}
+  const unscheduled=inPrio.filter(id=>tlMap[id]===undefined);
+  if(unscheduled.length===0){pool.innerHTML='<div style="font-size:12px;color:#0d6b4f;text-align:center;padding:8px 0;">Tất cả đã lên lịch ✓</div>';return;}
+  unscheduled.forEach(id=>{
+    const t=ALL_TASKS.find(x=>x.id===id);
+    if(!t) return;
+    const ph=phases.find(p=>p.id===prioMap[id].phase);
+    const chip=document.createElement('div');
+    chip.className=`pool-chip pch-${prioMap[id].phase||'none'}`;
+    chip.draggable=true;
+    chip.dataset.id=id;
+    chip.innerHTML=`<span style="font-size:10px;font-weight:600;opacity:0.7;">${ph?ph.label:''}</span><span style="flex:1;font-size:12px;">${t.label}</span>`;
+    chip.addEventListener('dragstart',onPoolDrag);
+    pool.appendChild(chip);
+  });
+}
+
+function buildTable(){
+  const tbl=document.getElementById('tl-table');
+  tbl.innerHTML='';
+  const groups=[...new Set(ALL_TASKS.map(t=>t.grp))];
+
+  // row 1: month
+  const mRow=document.createElement('tr');
+  const mc=document.createElement('th');
+  mc.className='th-corner';mc.rowSpan=2;mc.style.cssText='background:#f9f8f5;padding:8px 10px;font-size:11px;color:#b4b2a9;text-align:left;vertical-align:middle;';mc.textContent='Nhóm';
+  mRow.appendChild(mc);
+  const mGroups=[];
+  WEEKS.forEach(w=>{const last=mGroups[mGroups.length-1];if(last&&last.m===w.m)last.count++;else mGroups.push({m:w.m,count:1});});
+  mGroups.forEach(g=>{const th=document.createElement('th');th.colSpan=g.count;th.className='th-month';th.textContent=g.m;mRow.appendChild(th);});
+  tbl.appendChild(mRow);
+
+  // row 2: weeks
+  const wRow=document.createElement('tr');
+  WEEKS.forEach((w,i)=>{const th=document.createElement('th');th.className='th-week'+(i===0?' now':'');th.style.whiteSpace='pre-line';th.textContent=w.label;wRow.appendChild(th);});
+  tbl.appendChild(wRow);
+
+  // phase bar rows
+  phases.forEach((ph,pi)=>{
+    const tr=document.createElement('tr');
+    const tdL=document.createElement('td');
+    tdL.className='td-row-label';
+    tdL.innerHTML=`<span style="color:${ph.color};font-size:11px;font-weight:600;">${ph.label}</span>`;
+    tr.appendChild(tdL);
+    WEEKS.forEach((w,wi)=>{
+      const td=document.createElement('td');
+      td.className='td-phase-cell';
+      const inPh=wi>=ph.start&&wi<=ph.end;
+      if(inPh){
+        const isFirst=wi===ph.start,isLast=wi===ph.end;
+        const bar=document.createElement('div');
+        bar.style.cssText=`background:${ph.bg};border-top:2px solid ${ph.color};border-bottom:2px solid ${ph.color};height:30px;display:flex;align-items:center;position:relative;`;
+        if(isFirst){bar.style.borderLeft=`2px solid ${ph.color}`;bar.style.borderRadius='6px 0 0 6px';}
+        if(isLast){bar.style.borderRight=`2px solid ${ph.color}`;bar.style.borderRadius=isFirst?'6px':'0 6px 6px 0';}
+        // resize left
+        if(isFirst){const h=document.createElement('div');h.style.cssText='position:absolute;left:0;top:0;bottom:0;width:10px;cursor:ew-resize;z-index:2;';h.onmousedown=e=>startResize(e,pi,'start',wi);bar.appendChild(h);}
+        if(isLast){
+          const h=document.createElement('div');h.style.cssText='position:absolute;right:0;top:0;bottom:0;width:10px;cursor:ew-resize;z-index:2;';h.onmousedown=e=>startResize(e,pi,'end',wi);bar.appendChild(h);
+          const lbl=document.createElement('span');lbl.style.cssText=`font-size:10px;font-weight:600;color:${ph.color};padding:0 10px;position:absolute;right:12px;`;lbl.textContent=ph.label;bar.appendChild(lbl);
+        }
+        td.appendChild(bar);
+      }
+      tr.appendChild(td);
+    });
+    tbl.appendChild(tr);
+  });
+
+  // task rows
+  groups.forEach(grp=>{
+    const tr=document.createElement('tr');
+    const tdG=document.createElement('td');
+    tdG.className='td-row-label';
+    tdG.innerHTML=`<span style="font-size:11px;font-weight:600;color:#444441;">${grp}</span>`;
+    tr.appendChild(tdG);
+    WEEKS.forEach((w,wi)=>{
+      const td=document.createElement('td');
+      td.className='td-week-cell';
+      td.dataset.wi=wi;td.dataset.grp=grp;
+      td.addEventListener('dragover',onCellOver);
+      td.addEventListener('dragleave',onCellLeave);
+      td.addEventListener('drop',e=>onCellDrop(e,wi,grp));
+      const here=ALL_TASKS.filter(t=>t.grp===grp&&tlMap[t.id]?.wi===wi);
+      here.forEach(t=>{
+        const ph=phases.find(p=>p.id===prioMap[t.id]?.phase);
+        td.appendChild(makeChip(t,ph));
+      });
+      tr.appendChild(td);
+    });
+    tbl.appendChild(tr);
+  });
+}
+
+function makeChip(task,ph){
+  const chip=document.createElement('div');
+  chip.className='tl-chip';
+  chip.style.cssText=ph?`background:${ph.bg};color:${ph.color};border-left:3px solid ${ph.color};`:'background:#f5f4f0;color:#888780;border-left:3px solid #ddd9ce;';
+  chip.draggable=true;chip.dataset.id=task.id;
+  chip.innerHTML=`<span style="flex:1;font-size:12px;">${task.label}</span><span class="chip-remove" onclick="removeChip(event,'${task.id}')">✕</span>`;
+  chip.addEventListener('dragstart',e=>{draggedChip=chip;draggedCard=null;draggedPcard=null;draggedPool=null;e.dataTransfer.effectAllowed='move';setTimeout(()=>chip.classList.add('dragging'),0);});
+  return chip;
+}
+
+function removeChip(e,id){e.stopPropagation();delete tlMap[id];buildPool();buildTable();buildSummary();}
+
+// ── CELL DRAG ────────────────────────────────────────────
+function onCellOver(e){e.preventDefault();e.currentTarget.classList.add('drag-over');}
+function onCellLeave(e){e.currentTarget.classList.remove('drag-over');}
+function onCellDrop(e,wi,grp){
+  e.preventDefault();e.currentTarget.classList.remove('drag-over');
+  let id=null;
+  if(draggedChip){id=draggedChip.dataset.id;draggedChip.classList.remove('dragging');draggedChip=null;}
+  else if(draggedPool){id=draggedPool.dataset.id;draggedPool.classList.remove('dragging');draggedPool=null;}
+  if(!id) return;
+  if(!prioMap[id]) return; // must be in a phase first
+  tlMap[id]={wi};
+  buildPool();buildTable();buildSummary();
+}
+function onPoolDrag(e){draggedPool=e.currentTarget;draggedChip=null;draggedCard=null;draggedPcard=null;e.dataTransfer.effectAllowed='move';setTimeout(()=>draggedPool.classList.add('dragging'),0);}
+
+// ── PHASE RESIZE ─────────────────────────────────────────
+function startResize(e,pi,edge,origWi){
+  e.preventDefault();resizing={pi,edge,startX:e.clientX,origWi};
+  document.onmousemove=doResize;document.onmouseup=endResize;
+}
+function doResize(e){
+  if(!resizing) return;
+  const{pi,edge,startX,origWi}=resizing;
+  const delta=Math.round((e.clientX-startX)/130);
+  const newWi=Math.max(0,Math.min(11,origWi+delta));
+  if(edge==='start'&&newWi<phases[pi].end){phases[pi].start=newWi;buildTable();}
+  else if(edge==='end'&&newWi>phases[pi].start){phases[pi].end=newWi;buildTable();}
+}
+function endResize(){resizing=null;document.onmousemove=null;document.onmouseup=null;}
+
+// ── PRIO ZONE DRAG (tasks tab) ────────────────────────────
+function onOver(e){e.preventDefault();e.currentTarget.classList.add('drag-over');}
+function onLeave(e){e.currentTarget.classList.remove('drag-over');}
+function onOverSource(e){e.preventDefault();e.currentTarget.classList.add('drag-over');}
+function onLeaveSource(e){e.currentTarget.classList.remove('drag-over');}
+
+function onDragCard(e){draggedCard=e.currentTarget;draggedPcard=null;draggedChip=null;draggedPool=null;e.dataTransfer.effectAllowed='move';setTimeout(()=>{if(draggedCard)draggedCard.classList.add('dragging');},0);}
+function onDragPcard(e){draggedPcard=e.currentTarget;draggedCard=null;draggedChip=null;draggedPool=null;e.dataTransfer.effectAllowed='move';setTimeout(()=>{if(draggedPcard)draggedPcard.classList.add('dragging');},0);}
+document.addEventListener('dragend',()=>{
+  [draggedCard,draggedPcard,draggedChip,draggedPool].forEach(x=>{if(x){x.classList.remove('dragging');}});
+  draggedCard=null;draggedPcard=null;draggedChip=null;draggedPool=null;
+  document.querySelectorAll('.drop-zone,.source-zone,.td-week-cell').forEach(z=>z.classList.remove('drag-over'));
+});
+
+function onDropZone(e,phase){
+  e.preventDefault();e.stopPropagation();
+  document.querySelectorAll('.drop-zone').forEach(z=>z.classList.remove('drag-over'));
+  if(draggedCard){
+    const id=draggedCard.dataset.id;
+    if(prioMap[id])prioMap[id].pcard.remove();
+    const pc=makePcard(draggedCard,phase);
+    document.getElementById('zone-'+phase).appendChild(pc);
+    prioMap[id]={pcard:pc,phase};
+    draggedCard.classList.add('in-prio');
+    draggedCard=null;
+  } else if(draggedPcard){
+    const id=draggedPcard.dataset.id;
+    document.getElementById('zone-'+phase).appendChild(draggedPcard);
+    if(prioMap[id])prioMap[id].phase=phase;
+    draggedPcard=null;
+  }
+  updateAll();
+}
+
+function onDropSource(e){
+  e.preventDefault();e.stopPropagation();
+  document.querySelectorAll('.source-zone').forEach(z=>z.classList.remove('drag-over'));
+  if(draggedPcard){
+    const id=draggedPcard.dataset.id;
+    draggedPcard.remove();delete prioMap[id];delete tlMap[id];
+    const src=document.querySelector(`.card[data-id="${id}"]`);
+    if(src){src.classList.remove('in-prio','dragging');src.style.opacity='';src.draggable=true;}
+    draggedPcard=null;updateAll();
+  }
+}
+
+function makePcard(card,phase){
+  const ph=phases.find(p=>p.id===phase);
+  const pc=document.createElement('div');
+  pc.className='pcard';pc.draggable=true;pc.dataset.id=card.dataset.id;
+  pc.style.cssText=ph?`border-left:3px solid ${ph.color};`:'' ;
+  pc.innerHTML=`<span class="drag-h">⠿</span><div><div class="pcard-text">${card.dataset.label}</div><div class="pcard-grp">${card.dataset.grp}</div></div>`;
+  pc.addEventListener('dragstart',onDragPcard);
+  return pc;
+}
+
+function updateAll(){
+  const phases_ids=['ph1','ph2','ph3','ph4'];
+  let total=0;
+  phases_ids.forEach(ph=>{
+    const n=document.getElementById('zone-'+ph).querySelectorAll('.pcard').length;
+    document.getElementById('pc-'+ph).textContent=n;
+    const empty=document.getElementById('empty-'+ph);
+    if(empty)empty.style.display=n>0?'none':'block';
+    total+=n;
+  });
+  document.getElementById('cnt-sorted').textContent=total;
+  document.getElementById('cnt-tl').textContent=Object.keys(tlMap).length;
+  document.getElementById('cnt-unsorted').textContent=19-total;
+}
+
+function filterAll(btn){document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('#board-cols .card').forEach(c=>c.style.display='');}
+function filterTag(btn,tag){document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('#board-cols .card').forEach(c=>{c.style.display=(c.dataset.tags||'').split(' ').includes(tag)?'':'none';});}
+</script>

@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeline SmartHue — Testing</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── RESET ── */
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Be Vietnam Pro',sans-serif;background:#f5f4f0;color:#1a1a18;}
+
+/* ── APP SHELL ── */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+
+/* ── HEADER ── */
+.header{padding:18px 24px 14px;flex-shrink:0;border-bottom:1px solid #ddd9ce;background:#f5f4f0;}
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.header-left h2{font-size:20px;font-weight:600;color:#1a1a18;line-height:1.3;}
+.header-left p{font-size:13px;color:#888780;margin-top:2px;}
+.stats{display:flex;gap:8px;}
+.sc{background:#fff;border-radius:10px;padding:10px 16px;border:0.5px solid #ddd9ce;min-width:120px;}
+.sc-l{font-size:11px;color:#888780;font-weight:500;margin-bottom:2px;}
+.sc-v{font-size:20px;font-weight:600;color:#1a1a18;}
+.sc-s{font-size:10px;color:#b4b2a9;margin-top:1px;}
+
+/* ── BODY ── */
+.body{display:flex;flex:1;overflow:hidden;}
+
+/* ── SIDEBAR ── */
+.sidebar{width:268px;min-width:268px;display:flex;flex-direction:column;border-right:1px solid #ddd9ce;background:#fafaf8;overflow:hidden;}
+
+.sidebar-add{padding:12px 14px;border-bottom:1px solid #ede9e0;flex-shrink:0;}
+.btn-add{
+  width:100%;padding:9px 14px;
+  background:#534AB7;color:#fff;border:none;border-radius:8px;
+  font-size:13px;font-weight:600;cursor:pointer;
+  font-family:'Be Vietnam Pro',sans-serif;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  transition:background 0.15s;
+}
+.btn-add:hover{background:#4840a0;}
+.btn-add-icon{font-size:17px;line-height:1;font-weight:400;}
+
+/* sidebar toolbar */
+.sidebar-toolbar{
+  display:flex;align-items:center;gap:6px;
+  padding:8px 12px;border-bottom:1px solid #ede9e0;flex-shrink:0;
+}
+.grp-select{
+  flex:1;height:30px;padding:0 8px;
+  border:1px solid #ddd9ce;border-radius:7px;
+  background:#fff;color:#2c2c2a;
+  font-size:12px;font-family:'Be Vietnam Pro',sans-serif;
+  cursor:pointer;outline:none;transition:border-color 0.15s;
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888780' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;padding-right:24px;
+}
+.grp-select:focus{border-color:#534AB7;}
+.btn-add-grp{
+  height:30px;padding:0 10px;border-radius:7px;
+  border:1px dashed #b4b2a9;background:transparent;color:#888780;
+  font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;
+  font-family:'Be Vietnam Pro',sans-serif;transition:all 0.15s;flex-shrink:0;
+}
+.btn-add-grp:hover{background:#f0efe8;border-color:#534AB7;color:#534AB7;}
+
+/* groups list */
+.groups{flex:1;overflow-y:auto;padding:6px 0 12px;}
+
+.group{margin-bottom:1px;}
+.group-head{
+  display:flex;align-items:center;gap:7px;padding:7px 14px;
+  cursor:pointer;user-select:none;transition:background 0.12s;
+}
+.group-head:hover{background:#f0efe8;}
+.group-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.group-title{font-size:11px;font-weight:600;color:#888780;text-transform:uppercase;letter-spacing:0.06em;flex:1;}
+.group-cnt{font-size:10px;color:#b4b2a9;background:#ede9e0;border-radius:20px;padding:1px 7px;}
+.group-arrow{font-size:9px;color:#b4b2a9;transition:transform 0.15s;flex-shrink:0;}
+.group.collapsed .group-arrow{transform:rotate(-90deg);}
+.group-cards{padding:3px 10px 6px;display:flex;flex-direction:column;gap:5px;}
+.group.collapsed .group-cards{display:none;}
+
+/* sidebar card */
+.scard{
+  background:#fff;border:1px solid #ddd9ce;border-radius:8px;
+  padding:8px 10px;cursor:grab;user-select:none;
+  display:flex;align-items:flex-start;gap:6px;
+  transition:opacity 0.2s, border-color 0.15s;
+}
+.scard:hover{border-color:#b4b2a9;}
+.scard.dragging{opacity:0.3;}
+.scard.hidden{display:none;}
+/* scheduled: dim + no grab */
+.scard.scheduled{opacity:0.36;cursor:default;}
+.scard.scheduled:hover{border-color:#ddd9ce;}
+.scard.scheduled .drag-h{display:none;}
+.drag-h{color:#ccc9c0;font-size:11px;flex-shrink:0;margin-top:2px;transition:color 0.12s;}
+.scard:hover .drag-h{color:#888780;}
+.scard-body{flex:1;min-width:0;}
+.scard-label{font-size:12px;color:#2c2c2a;line-height:1.4;margin-bottom:5px;}
+.scard-meta{display:flex;gap:4px;flex-wrap:wrap;align-items:center;}
+
+/* tags */
+.tag{font-size:10px;padding:2px 7px;border-radius:20px;white-space:nowrap;font-weight:500;}
+.t-tracking{background:#f0efe8;color:#5f5e5a;border:1px solid #ddd9ce;}
+.t-tech{background:#e6f0fb;color:#1a5fa8;}
+.t-ux{background:#eeedfe;color:#4a42b0;}
+.t-research{background:#e0f5ec;color:#0d6b4f;}
+.t-growth{background:#eaf3de;color:#3a6d10;}
+
+/* phase badge on card */
+.card-phase-badge{
+  margin-left:auto;font-size:10px;font-weight:600;
+  border-radius:20px;padding:1px 8px;
+  border-width:1px;border-style:solid;
+}
+
+/* ── TIMELINE AREA ── */
+.tl-area{flex:1;overflow:auto;padding:16px 18px;}
+
+/* legend row */
+.tl-legend{display:flex;gap:14px;align-items:center;margin-bottom:12px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#888780;}
+.legend-dot{width:10px;height:10px;border-radius:2px;border-left-width:2px;border-left-style:solid;}
+
+/* table */
+.tl-outer{overflow:visible;}
+.tl-table{border-collapse:collapse;table-layout:fixed;}
+.tl-table th,.tl-table td{border:0.5px solid #ede9e0;vertical-align:top;}
+
+.th-corner{
+  background:#f9f8f5;width:140px;min-width:140px;
+  padding:8px 10px;font-size:11px;color:#b4b2a9;
+  font-weight:500;text-align:left;vertical-align:middle;
+}
+.th-month{
+  background:#f9f8f5;text-align:center;
+  font-size:12px;font-weight:600;color:#1a1a18;padding:8px;
+}
+.th-week{
+  background:#f9f8f5;text-align:center;
+  font-size:11px;font-weight:500;color:#888780;
+  padding:7px 6px;width:118px;min-width:118px;white-space:pre-line;
+}
+.th-week.now{background:#fef3e0;color:#a05c0a;}
+
+.td-row-label{
+  background:#f9f8f5;padding:9px 12px;
+  width:140px;min-width:140px;vertical-align:middle;
+}
+.td-row-label span{font-size:11px;font-weight:600;color:#444441;text-transform:uppercase;letter-spacing:0.04em;}
+
+/* phase row */
+.td-phase-cell{padding:3px 0;background:#fafaf8;vertical-align:middle;height:72px;}
+.phase-bar{height:62px;display:flex;align-items:center;position:relative;padding:0 22px;}
+.ph-handle{position:absolute;top:0;bottom:0;width:9px;cursor:ew-resize;z-index:2;}
+.ph-label{font-size:12px;font-weight:600;pointer-events:all;cursor:pointer;border-radius:3px;padding:2px 4px;transition:background 0.12s;white-space:normal;word-break:break-word;line-height:1.35;}
+.ph-label:hover{background:rgba(0,0,0,0.07);}
+
+/* add-phase button in legend */
+.btn-add-phase{
+  display:flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:20px;
+  border:1px dashed #b4b2a9;background:transparent;color:#888780;
+  font-size:11px;font-weight:500;cursor:pointer;
+  font-family:'Be Vietnam Pro',sans-serif;
+  transition:all 0.15s;white-space:nowrap;margin-left:4px;
+}
+.btn-add-phase:hover{background:#f0efe8;border-color:#888780;color:#444441;}
+
+/* delete phase button in modal */
+.btn-delete-phase{
+  padding:7px 14px;border-radius:8px;
+  border:1px solid #fca5a5;background:#fff5f5;color:#dc2626;
+  font-size:13px;font-weight:500;cursor:pointer;
+  font-family:'Be Vietnam Pro',sans-serif;
+  transition:all 0.15s;
+}
+.btn-delete-phase:hover{background:#fee2e2;border-color:#dc2626;}
+
+/* phase row label clickable */
+.td-phase-label{cursor:pointer;}
+.td-phase-label:hover{background:#f0efe8;}
+.td-phase-label span{border-radius:3px;padding:1px 2px;transition:text-decoration 0.12s;}
+.td-phase-label:hover span{text-decoration:underline;text-underline-offset:2px;text-decoration-style:dotted;}
+
+/* task rows */
+.td-week-cell{
+  padding:7px;min-height:80px;vertical-align:top;
+  transition:background 0.12s;width:118px;min-width:118px;
+  overflow:visible;
+}
+.td-week-cell.drag-over{background:#edf2ff;outline:1.5px dashed #7ab3e8;border-radius:4px;}
+.td-week-cell.valid-target{background:#fafcff;}
+
+/* chips */
+.tl-chip{
+  border-radius:6px;padding:5px 8px;font-size:11px;line-height:1.35;
+  margin-bottom:4px;display:flex;align-items:flex-start;gap:4px;cursor:grab;
+  transition:opacity 0.12s;
+  position:relative;box-sizing:border-box;
+  z-index:2;
+}
+.chip-resize-h{
+  position:absolute;right:-3px;top:4px;bottom:4px;
+  width:6px;cursor:ew-resize;z-index:5;border-radius:3px;
+  background:currentColor;opacity:0;transition:opacity 0.12s;
+}
+.tl-chip:hover .chip-resize-h{opacity:0.3;}
+.chip-resize-h:hover{opacity:0.7!important;}
+.tl-chip:last-child{margin-bottom:0;}
+.tl-chip.dragging{opacity:0.3;}
+.chip-text{flex:1;}
+.chip-remove{
+  cursor:pointer;opacity:0;font-size:10px;flex-shrink:0;
+  padding-left:2px;margin-top:1px;transition:opacity 0.1s;
+}
+.tl-chip:hover .chip-remove{opacity:0.5;}
+.chip-remove:hover{opacity:1!important;}
+.chip-nophase{background:#f0efe8;color:#888780;border-left:3px solid #ddd9ce;}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(26,26,24,0.4);z-index:100;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity 0.18s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{
+  background:#fff;border-radius:14px;padding:26px;width:400px;
+  box-shadow:0 12px 48px rgba(0,0,0,0.16);
+  transform:translateY(6px);transition:transform 0.18s;
+}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.modal-header h3{font-size:16px;font-weight:600;color:#1a1a18;}
+.modal-close{background:none;border:none;cursor:pointer;font-size:18px;color:#b4b2a9;line-height:1;padding:2px;}
+.modal-close:hover{color:#444441;}
+
+.form-group{margin-bottom:14px;}
+.form-label{font-size:12px;font-weight:600;color:#444441;margin-bottom:6px;display:block;}
+.form-label span{font-size:11px;font-weight:400;color:#b4b2a9;}
+.form-input{
+  width:100%;padding:9px 12px;border:1.5px solid #ddd9ce;border-radius:8px;
+  font-size:13px;font-family:'Be Vietnam Pro',sans-serif;color:#1a1a18;
+  outline:none;transition:border-color 0.15s;background:#fff;
+}
+.form-input:focus{border-color:#534AB7;}
+.form-input::placeholder{color:#b4b2a9;}
+.form-select{
+  width:100%;padding:9px 12px;border:1.5px solid #ddd9ce;border-radius:8px;
+  font-size:13px;font-family:'Be Vietnam Pro',sans-serif;color:#1a1a18;
+  outline:none;cursor:pointer;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888780' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+  transition:border-color 0.15s;
+}
+.form-select:focus{border-color:#534AB7;}
+
+.tag-picker{display:flex;gap:6px;flex-wrap:wrap;}
+.tag-opt{
+  font-size:12px;padding:5px 12px;border-radius:20px;
+  border:1px solid #ddd9ce;background:#fff;color:#888780;
+  cursor:pointer;font-family:'Be Vietnam Pro',sans-serif;transition:all 0.15s;
+}
+.tag-opt:hover{background:#f5f4f0;border-color:#b4b2a9;}
+.tag-opt.sel{background:#1a1a18;color:#fff;border-color:#1a1a18;}
+
+/* group color swatches */
+.color-picker{display:flex;gap:7px;flex-wrap:wrap;}
+.color-swatch{
+  width:24px;height:24px;border-radius:50%;cursor:pointer;
+  border:2px solid transparent;transition:transform 0.12s, border-color 0.12s;
+  flex-shrink:0;
+}
+.color-swatch:hover{transform:scale(1.15);}
+.color-swatch.sel{border-color:#1a1a18;transform:scale(1.15);}
+
+/* phase select options styling */
+.phase-select-wrap{position:relative;}
+
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:22px;}
+.btn-cancel{
+  padding:9px 18px;border:1.5px solid #ddd9ce;border-radius:8px;
+  background:#fff;color:#888780;font-size:13px;
+  font-family:'Be Vietnam Pro',sans-serif;cursor:pointer;transition:all 0.15s;
+}
+.btn-cancel:hover{background:#f5f4f0;border-color:#b4b2a9;}
+.btn-confirm{
+  padding:9px 20px;border:none;border-radius:8px;
+  background:#534AB7;color:#fff;font-size:13px;font-weight:600;
+  font-family:'Be Vietnam Pro',sans-serif;cursor:pointer;transition:background 0.15s;
+}
+.btn-confirm:hover{background:#4840a0;}
+
+/* empty state in group */
+.group-empty{font-size:11px;color:#ccc9c0;text-align:center;padding:10px 0;}
+
+/* scard delete button */
+.scard-delete{
+  cursor:pointer;opacity:0;font-size:12px;flex-shrink:0;
+  padding:2px 3px;margin-top:0;transition:opacity 0.1s;
+  color:#b4b2a9;line-height:1;align-self:center;
+}
+.scard:hover .scard-delete{opacity:0.5;}
+.scard-delete:hover{opacity:1!important;color:#e24b4a;}
+
+/* scard clickable (non-scheduled) */
+.scard.editable{cursor:pointer;}
+.scard.editable .drag-h{pointer-events:none;}
+
+/* ── SYNC STATUS ── */
+.sync-badge{
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;color:#888780;
+  background:#fff;border:0.5px solid #ddd9ce;
+  border-radius:8px;padding:6px 12px;
+  white-space:nowrap;
+}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#ddd9ce;transition:background 0.3s;flex-shrink:0;}
+.sync-dot.saving{background:#f0a500;animation:pulse 1s infinite;}
+.sync-dot.saved{background:#0d6b4f;}
+.sync-dot.error{background:#e24b4a;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* ── PHASE NOTES ── */
+.phase-notes-wrap{display:flex;gap:10px;margin-top:16px;padding-bottom:4px;}
+.phase-note-card{
+  flex:1;min-width:180px;background:#fff;
+  border-radius:10px;border:1px solid #ede9e0;overflow:hidden;
+}
+.phase-note-head{
+  padding:7px 12px;font-size:11px;font-weight:600;
+  display:flex;align-items:center;gap:6px;
+  border-bottom:1px solid;
+}
+.phase-note-head-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.phase-note-body{padding:10px 12px;display:flex;flex-direction:column;gap:9px;}
+.phase-note-field-label{
+  font-size:10px;font-weight:600;color:#b4b2a9;
+  text-transform:uppercase;letter-spacing:0.07em;margin-bottom:3px;
+}
+.phase-note-text{
+  font-size:12px;color:#2c2c2a;line-height:1.55;
+  min-height:44px;outline:none;border-radius:5px;
+  padding:5px 7px;margin:-5px -7px;
+  transition:background 0.12s, box-shadow 0.12s;
+  white-space:pre-wrap;word-break:break-word;cursor:text;
+}
+.phase-note-text:hover{background:#f5f4f0;}
+.phase-note-text:focus{background:#f5f4f0;box-shadow:0 0 0 1.5px #534AB7;}
+.phase-note-text:empty::before{content:attr(data-ph);color:#ccc9c0;pointer-events:none;}
+
+/* scrollbar */
+.groups::-webkit-scrollbar{width:4px;}
+.groups::-webkit-scrollbar-track{background:transparent;}
+.groups::-webkit-scrollbar-thumb{background:#ddd9ce;border-radius:2px;}
+.tl-area::-webkit-scrollbar{width:6px;height:6px;}
+.tl-area::-webkit-scrollbar-track{background:transparent;}
+.tl-area::-webkit-scrollbar-thumb{background:#ddd9ce;border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ── HEADER ── -->
+  <div class="header">
+    <div class="header-row">
+      <div class="header-left">
+        <h2>Timeline SmartHue</h2>
+        <p>Bản thử nghiệm · Tháng 5 → Tháng 10 · 26 tuần</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="stats">
+          <div class="sc">
+            <div class="sc-l">Tổng đầu việc</div>
+            <div class="sc-v" id="cnt-total">19</div>
+            <div class="sc-s">tasks</div>
+          </div>
+          <div class="sc">
+            <div class="sc-l">Trên timeline</div>
+            <div class="sc-v" style="color:#0d6b4f;" id="cnt-tl">0</div>
+            <div class="sc-s">đã lên lịch</div>
+          </div>
+          <div class="sc">
+            <div class="sc-l">Chưa lên lịch</div>
+            <div class="sc-v" id="cnt-unsorted">19</div>
+            <div class="sc-s">tasks</div>
+          </div>
+        </div>
+        <div class="sync-badge" id="sync-badge">
+          <div class="sync-dot" id="sync-dot"></div>
+          <span id="sync-label">Đang kết nối...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BODY ── -->
+  <div class="body">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-add">
+        <button class="btn-add" onclick="openModal()">
+          <span class="btn-add-icon">+</span> Thêm đầu việc
+        </button>
+      </div>
+      <div class="sidebar-toolbar">
+        <select class="grp-select" id="grp-filter" onchange="filterGrp(this.value)">
+          <option value="">Tất cả nhóm</option>
+        </select>
+        <button class="btn-add-grp" onclick="openAddGroupModal()">+ Nhóm</button>
+      </div>
+      <div class="groups" id="groups"></div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="tl-area">
+      <!-- Phase legend (rendered by renderLegend()) -->
+      <div class="tl-legend" id="tl-legend"></div>
+      <div class="tl-outer">
+        <table class="tl-table" id="tl-table"></table>
+      </div>
+      <div id="phase-notes"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PHASE RENAME MODAL ── -->
+<div class="modal-overlay" id="phase-modal-overlay" onclick="closePhaseModalOut(event)">
+  <div class="modal" style="width:360px;">
+    <div class="modal-header">
+      <h3 id="phase-modal-title">Đổi tên Phase</h3>
+      <button class="modal-close" onclick="closePhaseModal()">✕</button>
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label class="form-label">Tên Phase</label>
+      <input class="form-input" id="f-phase-label" type="text" placeholder="Nhập tên phase..." autocomplete="off">
+    </div>
+    <div class="modal-actions" style="justify-content:space-between;">
+      <button class="btn-delete-phase" id="btn-delete-phase" onclick="deletePhase(editingPhaseId)">🗑 Xóa Phase</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-cancel" onclick="closePhaseModal()">Huỷ</button>
+        <button class="btn-confirm" onclick="submitPhaseRename()">Lưu →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL ── -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOut(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Thêm đầu việc mới</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Tên đầu việc</label>
+      <input class="form-input" id="f-label" type="text" placeholder="Nhập tên task..." autocomplete="off">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Nhóm</label>
+      <select class="form-select" id="f-grp"></select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Tags</label>
+      <div class="tag-picker">
+        <button class="tag-opt" data-tag="tracking" onclick="toggleTag(this)">tracking</button>
+        <button class="tag-opt" data-tag="ux" onclick="toggleTag(this)">ux</button>
+        <button class="tag-opt" data-tag="tech" onclick="toggleTag(this)">tech</button>
+        <button class="tag-opt" data-tag="growth" onclick="toggleTag(this)">growth</button>
+        <button class="tag-opt" data-tag="research" onclick="toggleTag(this)">research</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Xếp vào Phase <span>(tuỳ chọn — tự đặt vào tuần đầu của phase)</span></label>
+      <select class="form-select" id="f-phase">
+        <option value="">— Chưa xếp, kéo vào timeline sau —</option>
+        <option value="ph1">Phase 1 · Tháng 5 (tuần 1–3)</option>
+        <option value="ph2">Phase 2 · Tháng 5–6 (tuần 4–6)</option>
+        <option value="ph3">Phase 3 · Tháng 6–7 (tuần 7–9)</option>
+        <option value="ph4">Phase 4 · Tháng 7 (tuần 10–12)</option>
+      </select>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Huỷ</button>
+      <button class="btn-confirm" id="btn-submit" onclick="submitTask()">Thêm đầu việc →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADD GROUP MODAL ── -->
+<div class="modal-overlay" id="grp-modal-overlay" onclick="closeAddGroupModalOut(event)">
+  <div class="modal" style="width:340px;">
+    <div class="modal-header">
+      <h3>Thêm nhóm việc</h3>
+      <button class="modal-close" onclick="closeAddGroupModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tên nhóm</label>
+      <input class="form-input" id="f-grp-label" type="text" placeholder="VD: Design, Marketing..." autocomplete="off">
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label class="form-label">Màu nhận diện</label>
+      <div class="color-picker" id="grp-color-picker"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAddGroupModal()">Huỷ</button>
+      <button class="btn-confirm" onclick="submitAddGroup()">Thêm nhóm →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// STORAGE (localStorage — no Firebase)
+// ════════════════════════════════════════════
+const LS_KEY = 'timeline_testing_state';
+
+function setSyncStatus(status) {
+  const dot   = document.getElementById('sync-dot');
+  const label = document.getElementById('sync-label');
+  if (!dot) return;
+  dot.className = 'sync-dot ' + status;
+  const map = { init:'Đang khởi động...', saving:'Đang lưu...', saved:'Đã lưu', error:'Lỗi lưu' };
+  label.textContent = map[status] || '';
+}
+
+function saveState() {
+  setSyncStatus('saving');
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({ tasks, tlMap, phases }));
+    setSyncStatus('saved');
+  } catch(e) {
+    setSyncStatus('error');
+  }
+}
+
+// ════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════
+let tasks = [];
+
+const WEEKS = [
+  {wi:0,  m:'Tháng 5', label:'T1\n28/4–4/5'},
+  {wi:1,  m:'Tháng 5', label:'T2\n5–11/5'},
+  {wi:2,  m:'Tháng 5', label:'T3\n12–18/5'},
+  {wi:3,  m:'Tháng 5', label:'T4\n19–25/5'},
+  {wi:4,  m:'Tháng 6', label:'T1\n26/5–1/6'},
+  {wi:5,  m:'Tháng 6', label:'T2\n2–8/6'},
+  {wi:6,  m:'Tháng 6', label:'T3\n9–15/6'},
+  {wi:7,  m:'Tháng 6', label:'T4\n16–22/6'},
+  {wi:8,  m:'Tháng 7', label:'T1\n23–29/6'},
+  {wi:9,  m:'Tháng 7', label:'T2\n30/6–6/7'},
+  {wi:10, m:'Tháng 7', label:'T3\n7–13/7'},
+  {wi:11, m:'Tháng 7', label:'T4\n14–20/7'},
+  {wi:12, m:'Tháng 7', label:'T5\n21–27/7'},
+  {wi:13, m:'Tháng 8', label:'T1\n28/7–3/8'},
+  {wi:14, m:'Tháng 8', label:'T2\n4–10/8'},
+  {wi:15, m:'Tháng 8', label:'T3\n11–17/8'},
+  {wi:16, m:'Tháng 8', label:'T4\n18–24/8'},
+  {wi:17, m:'Tháng 8', label:'T5\n25–31/8'},
+  {wi:18, m:'Tháng 9', label:'T1\n1–7/9'},
+  {wi:19, m:'Tháng 9', label:'T2\n8–14/9'},
+  {wi:20, m:'Tháng 9', label:'T3\n15–21/9'},
+  {wi:21, m:'Tháng 9', label:'T4\n22–28/9'},
+  {wi:22, m:'Tháng 10', label:'T1\n29/9–5/10'},
+  {wi:23, m:'Tháng 10', label:'T2\n6–12/10'},
+  {wi:24, m:'Tháng 10', label:'T3\n13–19/10'},
+  {wi:25, m:'Tháng 10', label:'T4\n20–26/10'},
+];
+
+const PHASE_CFG = [];
+
+// Color palette for new phases (cycles when adding)
+const PHASE_PALETTE = [
+  { color:'#534AB7', bg:'#eeedfe', border:'#c8c4f0' },
+  { color:'#0F6E56', bg:'#e1f5ee', border:'#9fe1cb' },
+  { color:'#993C1D', bg:'#faece7', border:'#f0997b' },
+  { color:'#854F0B', bg:'#faeeda', border:'#fac775' },
+  { color:'#2563EB', bg:'#dbeafe', border:'#93c5fd' },
+  { color:'#7C3AED', bg:'#ede9fe', border:'#c4b5fd' },
+  { color:'#059669', bg:'#d1fae5', border:'#6ee7b7' },
+  { color:'#DC2626', bg:'#fee2e2', border:'#fca5a5' },
+];
+
+let GRP_CFG = {};
+
+const GRP_COLOR_PALETTE = [
+  '#e24b4a','#1d9e75','#7f77dd','#ba7517',
+  '#2563EB','#7C3AED','#059669','#DC2626',
+  '#0891b2','#db2777','#65a30d','#ea580c',
+];
+
+const TAG_CLASS = {
+  tracking: 't-tracking',
+  tech:     't-tech',
+  ux:       't-ux',
+  research: 't-research',
+  growth:   't-growth',
+};
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let phases = PHASE_CFG.map(p => ({...p}));
+const tlMap = {};           // taskId → { wi: number }
+let draggedTask = null;     // id dragged from sidebar
+let draggedChip = null;     // id dragged from timeline chip
+let resizing    = null;
+let activeFilter = null;    // tag filter (legacy, kept for compat)
+let activeGrpFilter = '';   // group key filter ('' = all)
+const collapsedGroups = {};
+let editingId      = null;  // task id being edited (null = add mode)
+let editingPhaseId = null;  // phase id being renamed (null = closed)
+let didResize      = false; // true briefly after a phase drag-resize
+let chipResizing   = null;  // { id, startX, origSpan, wi }
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+function init() {
+  setSyncStatus('init');
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d.tasks)  tasks = d.tasks;
+      if (d.phases) phases = d.phases.map(p => ({dod:'', scope:'', ...p}));
+      if (d.tlMap)  Object.assign(tlMap, d.tlMap);
+    }
+  } catch(e) { /* start fresh */ }
+  setSyncStatus('saved');
+  renderSidebar();
+  buildTable();
+  updateStats();
+  renderPhaseNotes();
+}
+
+// ════════════════════════════════════════════
+// SIDEBAR
+// ════════════════════════════════════════════
+function populateGrpSelect() {
+  const sel = document.getElementById('grp-filter');
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Tất cả nhóm</option>';
+  Object.keys(GRP_CFG).forEach(key => {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = GRP_CFG[key].label;
+    sel.appendChild(opt);
+  });
+  if (GRP_CFG[cur]) sel.value = cur; else sel.value = '';
+}
+
+function filterGrp(val) {
+  activeGrpFilter = val;
+  renderSidebar();
+}
+
+function renderSidebar() {
+  populateGrpSelect();
+  const el = document.getElementById('groups');
+  el.innerHTML = '';
+
+  const grpsToShow = activeGrpFilter
+    ? Object.keys(GRP_CFG).filter(k => k === activeGrpFilter)
+    : Object.keys(GRP_CFG);
+
+  grpsToShow.forEach(grp => {
+    const cfg = GRP_CFG[grp];
+    const grpTasks = tasks.filter(t => t.grp === grp);
+    const visibleTasks = grpTasks;
+
+    const div = document.createElement('div');
+    div.className = 'group' + (collapsedGroups[grp] ? ' collapsed' : '');
+
+    // Header
+    const head = document.createElement('div');
+    head.className = 'group-head';
+    head.innerHTML = `
+      <div class="group-dot" style="background:${cfg.color};"></div>
+      <span class="group-title">${cfg.label}</span>
+      <span class="group-cnt">${visibleTasks.length}</span>
+      <span class="group-arrow">▾</span>
+    `;
+    head.addEventListener('click', () => toggleGroup(grp));
+    div.appendChild(head);
+
+    // Cards
+    const cardsEl = document.createElement('div');
+    cardsEl.className = 'group-cards';
+
+    if (grpTasks.length === 0) {
+      cardsEl.innerHTML = `<div class="group-empty">Chưa có đầu việc nào</div>`;
+    } else {
+      grpTasks.forEach(t => makeCard(t, cardsEl));
+    }
+
+    div.appendChild(cardsEl);
+    el.appendChild(div);
+  });
+}
+
+function makeCard(t, container) {
+  const isScheduled = tlMap[t.id] !== undefined;
+  const ph = isScheduled
+    ? phases.find(p => p.start <= tlMap[t.id].wi && tlMap[t.id].wi <= p.end)
+    : null;
+
+  const card = document.createElement('div');
+  card.className = 'scard editable' + (isScheduled ? ' scheduled' : '');
+  card.dataset.id = t.id;
+  card.draggable = !isScheduled;
+
+  const tagsHtml = t.tags
+    .map(tag => `<span class="tag ${TAG_CLASS[tag] || ''}">${tag}</span>`)
+    .join('');
+
+  const phaseBadge = (isScheduled && ph)
+    ? `<span class="card-phase-badge" style="color:${ph.color};background:${ph.bg};border-color:${ph.border};">${ph.label}</span>`
+    : '';
+
+  card.innerHTML = `
+    <span class="drag-h">⠿</span>
+    <div class="scard-body">
+      <div class="scard-label">${t.label}</div>
+      <div class="scard-meta">${tagsHtml}${phaseBadge}</div>
+    </div>
+    <span class="scard-delete" title="Xoá đầu việc">✕</span>
+  `;
+
+  // Delete button
+  card.querySelector('.scard-delete').addEventListener('click', e => {
+    e.stopPropagation();
+    deleteTask(t.id);
+  });
+
+  // Click to edit (ignore if drag happened)
+  let didDrag = false;
+  card.addEventListener('dragstart', e => {
+    if (isScheduled) { e.preventDefault(); return; }
+    didDrag = true;
+    draggedTask = t.id;
+    draggedChip = null;
+    e.dataTransfer.effectAllowed = 'move';
+    setTimeout(() => {
+      card.classList.add('dragging');
+      document.querySelectorAll(`.td-week-cell[data-grp="${t.grp}"]`)
+        .forEach(td => td.classList.add('valid-target'));
+    }, 0);
+  });
+
+  card.addEventListener('dragend', () => {
+    card.classList.remove('dragging');
+    document.querySelectorAll('.valid-target').forEach(td => td.classList.remove('valid-target'));
+    setTimeout(() => { didDrag = false; }, 0);
+  });
+
+  card.addEventListener('click', e => {
+    if (didDrag) return;
+    if (e.target.classList.contains('scard-delete')) return;
+    openEditModal(t.id);
+  });
+
+  container.appendChild(card);
+}
+
+function toggleGroup(grp) {
+  collapsedGroups[grp] = !collapsedGroups[grp];
+  renderSidebar();
+}
+
+// ════════════════════════════════════════════
+// ADD GROUP MODAL
+// ════════════════════════════════════════════
+let selectedGrpColor = GRP_COLOR_PALETTE[0];
+
+function openAddGroupModal() {
+  selectedGrpColor = GRP_COLOR_PALETTE[0];
+  document.getElementById('f-grp-label').value = '';
+
+  // Build color swatches
+  const picker = document.getElementById('grp-color-picker');
+  picker.innerHTML = '';
+  GRP_COLOR_PALETTE.forEach((c, i) => {
+    const sw = document.createElement('div');
+    sw.className = 'color-swatch' + (i === 0 ? ' sel' : '');
+    sw.style.background = c;
+    sw.addEventListener('click', () => {
+      picker.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('sel'));
+      sw.classList.add('sel');
+      selectedGrpColor = c;
+    });
+    picker.appendChild(sw);
+  });
+
+  document.getElementById('grp-modal-overlay').classList.add('open');
+  setTimeout(() => { document.getElementById('f-grp-label').focus(); }, 50);
+}
+
+function closeAddGroupModal() {
+  document.getElementById('grp-modal-overlay').classList.remove('open');
+}
+
+function closeAddGroupModalOut(e) {
+  if (e.target === document.getElementById('grp-modal-overlay')) closeAddGroupModal();
+}
+
+function submitAddGroup() {
+  const raw = document.getElementById('f-grp-label').value.trim();
+  if (!raw) { document.getElementById('f-grp-label').focus(); return; }
+  // Generate unique key from label
+  const key = raw.replace(/\s+/g, '').replace(/[^a-zA-Z0-9]/g, '') || ('Grp' + Date.now());
+  const finalKey = GRP_CFG[key] ? key + '_' + Date.now() : key;
+  GRP_CFG[finalKey] = { color: selectedGrpColor, label: raw };
+  closeAddGroupModal();
+  refreshGrpSelect();
+  renderSidebar();
+  buildTable();
+}
+
+function refreshGrpSelect() {
+  // Update the task-add modal's group dropdown
+  const sel = document.getElementById('f-grp');
+  if (!sel) return;
+  sel.innerHTML = '';
+  Object.keys(GRP_CFG).forEach(k => {
+    const opt = document.createElement('option');
+    opt.value = k;
+    opt.textContent = GRP_CFG[k].label;
+    sel.appendChild(opt);
+  });
+}
+
+// ════════════════════════════════════════════
+// TIMELINE TABLE
+// ════════════════════════════════════════════
+function buildTable() {
+  const tbl = document.getElementById('tl-table');
+  tbl.innerHTML = '';
+  const grps = Object.keys(GRP_CFG);
+
+  // ── Row 1: months ──
+  const mRow = document.createElement('tr');
+  const mc = document.createElement('th');
+  mc.className = 'th-corner';
+  mc.rowSpan = 2;
+  mc.textContent = 'Nhóm';
+  mRow.appendChild(mc);
+
+  const mGroups = [];
+  WEEKS.forEach(w => {
+    const last = mGroups[mGroups.length - 1];
+    if (last && last.m === w.m) last.count++;
+    else mGroups.push({m: w.m, count: 1});
+  });
+  mGroups.forEach(g => {
+    const th = document.createElement('th');
+    th.colSpan = g.count;
+    th.className = 'th-month';
+    th.textContent = g.m;
+    mRow.appendChild(th);
+  });
+  tbl.appendChild(mRow);
+
+  // ── Row 2: weeks ──
+  const wRow = document.createElement('tr');
+  WEEKS.forEach((w, i) => {
+    const th = document.createElement('th');
+    th.className = 'th-week' + (i === 0 ? ' now' : '');
+    th.textContent = w.label;
+    wRow.appendChild(th);
+  });
+  tbl.appendChild(wRow);
+
+  // ── Phase bar rows ──
+  phases.forEach((ph, pi) => {
+    const tr = document.createElement('tr');
+
+    const tdL = document.createElement('td');
+    tdL.className = 'td-row-label td-phase-label';
+    tdL.title = 'Nhấn để đổi tên';
+    tdL.innerHTML = `<span style="color:${ph.color};">${ph.label}</span>`;
+    tdL.addEventListener('click', () => openPhaseRenameModal(ph.id));
+    tr.appendChild(tdL);
+
+    // Render one td per week, but the phase span uses colspan to show full-width bar
+    let wi = 0;
+    while (wi < WEEKS.length) {
+      const td = document.createElement('td');
+      td.className = 'td-phase-cell';
+
+      if (wi === ph.start) {
+        // Single td spanning the full phase width
+        const span = ph.end - ph.start + 1;
+        if (span > 1) td.colSpan = span;
+
+        const bar = document.createElement('div');
+        bar.className = 'phase-bar';
+        bar.style.cssText = `background:${ph.bg};border:2px solid ${ph.color};border-radius:6px;cursor:pointer;`;
+
+        // Left resize handle
+        const hL = document.createElement('div');
+        hL.className = 'ph-handle'; hL.style.left = '0';
+        hL.onmousedown = e => startResize(e, pi, 'start', ph.start);
+        hL.addEventListener('click', e => e.stopPropagation());
+        bar.appendChild(hL);
+
+        // Label — full width of bar, no truncation
+        const lbl = document.createElement('span');
+        lbl.className = 'ph-label';
+        lbl.style.color = ph.color;
+        lbl.textContent = ph.label;
+        bar.appendChild(lbl);
+
+        // Right resize handle
+        const hR = document.createElement('div');
+        hR.className = 'ph-handle'; hR.style.right = '0';
+        hR.onmousedown = e => startResize(e, pi, 'end', ph.end);
+        hR.addEventListener('click', e => e.stopPropagation());
+        bar.appendChild(hR);
+
+        bar.addEventListener('click', e => {
+          if (didResize) return;
+          if (e.target.classList.contains('ph-handle')) return;
+          openPhaseRenameModal(ph.id);
+        });
+
+        td.appendChild(bar);
+        tr.appendChild(td);
+        wi = ph.end + 1; // skip weeks covered by colspan
+      } else {
+        // Empty cell (before or after phase)
+        tr.appendChild(td);
+        wi++;
+      }
+    }
+    tbl.appendChild(tr);
+  });
+
+  // ── Task group rows ──
+  grps.forEach(grp => {
+    const tr = document.createElement('tr');
+
+    const tdG = document.createElement('td');
+    tdG.className = 'td-row-label';
+    tdG.innerHTML = `<span>${grp}</span>`;
+    tr.appendChild(tdG);
+
+    // Track which week indices are consumed by a spanning chip's colspan
+    const consumedCells = new Set();
+
+    WEEKS.forEach((w, wi) => {
+      if (consumedCells.has(wi)) return; // this column is already covered by a colspan
+
+      const td = document.createElement('td');
+      td.className = 'td-week-cell';
+      td.dataset.wi  = wi;
+      td.dataset.grp = grp;
+
+      const tasksHere = tasks.filter(t => t.grp === grp && tlMap[t.id]?.wi === wi);
+
+      // Compute colspan: extend to the maximum span in this cell,
+      // but stop early if another task starts in a week we'd consume.
+      let maxSpan = 1;
+      tasksHere.forEach(t => {
+        const s = tlMap[t.id]?.span || 1;
+        if (s > maxSpan) maxSpan = s;
+      });
+      let colspan = 1;
+      if (maxSpan > 1) {
+        for (let s = 1; s < Math.min(maxSpan, WEEKS.length - wi); s++) {
+          // Stop if another task already starts in week wi+s
+          if (tasks.some(t => t.grp === grp && tlMap[t.id]?.wi === wi + s)) break;
+          colspan = s + 1;
+        }
+      }
+      if (colspan > 1) {
+        td.colSpan = colspan;
+        for (let s = 1; s < colspan; s++) consumedCells.add(wi + s);
+      }
+
+      td.addEventListener('dragover',  e => { e.preventDefault(); td.classList.add('drag-over'); });
+      td.addEventListener('dragleave', ()  => td.classList.remove('drag-over'));
+      td.addEventListener('drop',      e  => onCellDrop(e, wi, grp));
+
+      tasksHere.forEach(t => {
+        const ph = phases.find(p => p.start <= wi && wi <= p.end);
+        td.appendChild(makeChip(t, ph));
+      });
+
+      tr.appendChild(td);
+    });
+    tbl.appendChild(tr);
+  });
+
+  renderLegend();
+}
+
+function makeChip(task, ph) {
+  const span = tlMap[task.id]?.span || 1;
+  const chip = document.createElement('div');
+  chip.className = 'tl-chip';
+  chip.dataset.id = task.id;
+
+  const baseStyle = ph
+    ? `background:${ph.bg};color:${ph.color};border-left:3px solid ${ph.color};`
+    : '';
+  // For span > 1: the parent td uses colspan=span, so the td is naturally wide.
+  // Set width to fill the td content area: span*118px - 14px (7px padding each side).
+  // For span = 1: no explicit width, chip fills its td naturally.
+  const widthStyle = span > 1 ? `width:calc(${span} * 118px - 14px);` : '';
+  chip.style.cssText = baseStyle + widthStyle;
+  if (!ph) chip.classList.add('chip-nophase');
+
+  chip.innerHTML = `
+    <span class="chip-text">${task.label}</span>
+    <span class="chip-remove" title="Bỏ khỏi timeline">✕</span>
+  `;
+
+  // Resize handle (right edge)
+  const rh = document.createElement('div');
+  rh.className = 'chip-resize-h';
+  rh.title = 'Kéo để mở rộng';
+  chip.appendChild(rh);
+
+  chip.draggable = true;
+
+  // Resize handle events — must not trigger drag/click on chip
+  rh.addEventListener('mousedown', e => startChipResize(e, task.id));
+  rh.addEventListener('click',     e => e.stopPropagation());
+  rh.addEventListener('dragstart', e => e.preventDefault());
+
+  // Remove from timeline
+  chip.querySelector('.chip-remove').addEventListener('click', e => {
+    e.stopPropagation();
+    removeChip(e, task.id);
+  });
+
+  // Click to edit (with drag guard)
+  let chipDidDrag = false;
+  chip.addEventListener('dragstart', e => {
+    if (e.target === rh) { e.preventDefault(); return; }
+    chipDidDrag = true;
+    draggedChip = task.id;
+    draggedTask = null;
+    e.dataTransfer.effectAllowed = 'move';
+    setTimeout(() => {
+      chip.classList.add('dragging');
+      document.querySelectorAll(`.td-week-cell[data-grp="${task.grp}"]`)
+        .forEach(td => td.classList.add('valid-target'));
+    }, 0);
+  });
+
+  chip.addEventListener('dragend', () => {
+    chip.classList.remove('dragging');
+    document.querySelectorAll('.valid-target').forEach(td => td.classList.remove('valid-target'));
+    setTimeout(() => { chipDidDrag = false; }, 0);
+  });
+
+  chip.addEventListener('click', e => {
+    if (chipDidDrag) return;
+    if (e.target.classList.contains('chip-remove')) return;
+    if (e.target.classList.contains('chip-resize-h')) return;
+    openEditModal(task.id);
+  });
+
+  return chip;
+}
+
+function removeChip(e, id) {
+  if (e) e.stopPropagation();
+  delete tlMap[id];
+  buildTable();
+  renderSidebar();
+  updateStats();
+  saveState();
+}
+
+// ════════════════════════════════════════════
+// DROP
+// ════════════════════════════════════════════
+function onCellDrop(e, wi, grp) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  document.querySelectorAll('.valid-target').forEach(td => td.classList.remove('valid-target'));
+
+  let id = null;
+
+  if (draggedTask) {
+    id = draggedTask; draggedTask = null;
+  } else if (draggedChip) {
+    id = draggedChip; draggedChip = null;
+  }
+
+  if (!id) return;
+
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  // only allow drop into same group row
+  if (t.grp !== grp) return;
+
+  tlMap[id] = { wi, span: tlMap[id]?.span || 1 };
+  buildTable();
+  renderSidebar();
+  updateStats();
+  saveState();
+}
+
+// ════════════════════════════════════════════
+// PHASE RESIZE
+// ════════════════════════════════════════════
+function startResize(e, pi, edge, origWi) {
+  e.preventDefault();
+  didResize = true;
+  resizing = { pi, edge, startX: e.clientX, origWi };
+  document.onmousemove = doResize;
+  document.onmouseup   = endResize;
+}
+
+function doResize(e) {
+  if (!resizing) return;
+  const { pi, edge, startX, origWi } = resizing;
+  const delta = Math.round((e.clientX - startX) / 118);
+  const newWi = Math.max(0, Math.min(11, origWi + delta));
+  if (edge === 'start' && newWi <= phases[pi].end) { phases[pi].start = newWi; buildTable(); }
+  else if (edge === 'end' && newWi >= phases[pi].start) { phases[pi].end = newWi; buildTable(); }
+}
+
+function endResize() {
+  if (!resizing) return;
+  resizing = null;
+  document.onmousemove = null;
+  document.onmouseup   = null;
+  saveState();
+  setTimeout(() => { didResize = false; }, 0);
+}
+
+// ════════════════════════════════════════════
+// CHIP SPAN RESIZE
+// ════════════════════════════════════════════
+function startChipResize(e, id) {
+  e.preventDefault();
+  e.stopPropagation();
+  chipResizing = {
+    id,
+    startX:   e.clientX,
+    origSpan: tlMap[id]?.span || 1,
+    wi:       tlMap[id]?.wi   || 0,
+  };
+  document.onmousemove = doChipResize;
+  document.onmouseup   = endChipResize;
+}
+
+function doChipResize(e) {
+  if (!chipResizing) return;
+  const { id, startX, origSpan, wi } = chipResizing;
+  const delta   = Math.round((e.clientX - startX) / 118);
+  const maxSpan = 12 - wi;
+  const newSpan = Math.max(1, Math.min(maxSpan, origSpan + delta));
+  if (newSpan !== (tlMap[id]?.span || 1)) {
+    tlMap[id] = { ...tlMap[id], span: newSpan };
+    // Re-anchor so the snap zone moves with the new span,
+    // preventing the span from immediately flipping back on tiny mouse movements.
+    chipResizing.origSpan = newSpan;
+    chipResizing.startX   = e.clientX;
+    buildTable();
+  }
+}
+
+function endChipResize() {
+  if (!chipResizing) return;
+  chipResizing = null;
+  document.onmousemove = null;
+  document.onmouseup   = null;
+  saveState();
+}
+
+// ════════════════════════════════════════════
+// STATS
+// ════════════════════════════════════════════
+function updateStats() {
+  const total = tasks.length;
+  const onTl  = Object.keys(tlMap).length;
+  document.getElementById('cnt-total').textContent    = total;
+  document.getElementById('cnt-tl').textContent       = onTl;
+  document.getElementById('cnt-unsorted').textContent = total - onTl;
+}
+
+// ════════════════════════════════════════════
+// LEGEND
+// ════════════════════════════════════════════
+function renderLegend() {
+  const el = document.getElementById('tl-legend');
+  if (!el) return;
+  el.innerHTML = `<span style="font-size:11px;color:#b4b2a9;font-weight:500;">Phase:</span>`;
+  phases.forEach(ph => {
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    item.style.cursor = 'pointer';
+    item.title = 'Nhấn để đổi tên';
+    item.innerHTML = `
+      <div class="legend-dot" style="background:${ph.bg};border-left-color:${ph.color};"></div>
+      <span style="transition:text-decoration 0.12s;">${ph.label}</span>
+    `;
+    item.addEventListener('mouseenter', () => item.querySelector('span').style.textDecoration = 'underline dotted');
+    item.addEventListener('mouseleave', () => item.querySelector('span').style.textDecoration = '');
+    item.addEventListener('click', () => openPhaseRenameModal(ph.id));
+    el.appendChild(item);
+  });
+
+  // "+ Thêm Phase" button
+  const addBtn = document.createElement('button');
+  addBtn.className = 'btn-add-phase';
+  addBtn.innerHTML = '+ Thêm Phase';
+  addBtn.title = 'Thêm phase mới vào timeline';
+  addBtn.addEventListener('click', addPhase);
+  el.appendChild(addBtn);
+
+  const hint = document.createElement('span');
+  hint.style.cssText = 'font-size:11px;color:#ccc9c0;margin-left:6px;';
+  hint.textContent = '· Kéo cạnh để co giãn · Nhấn tên để sửa';
+  el.appendChild(hint);
+}
+
+// ════════════════════════════════════════════
+// PHASE NOTES
+// ════════════════════════════════════════════
+function renderPhaseNotes() {
+  const el = document.getElementById('phase-notes');
+  if (!el) return;
+  // Don't re-render while user is editing inside the notes section
+  if (el.contains(document.activeElement)) return;
+
+  el.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'phase-notes-wrap';
+
+  phases.forEach(ph => {
+    const card = document.createElement('div');
+    card.className = 'phase-note-card';
+
+    // Header
+    const head = document.createElement('div');
+    head.className = 'phase-note-head';
+    head.style.cssText = `background:${ph.bg};color:${ph.color};border-bottom-color:${ph.border};`;
+    const dot = document.createElement('div');
+    dot.className = 'phase-note-head-dot';
+    dot.style.background = ph.color;
+    const title = document.createElement('span');
+    title.textContent = ph.label;
+    head.appendChild(dot);
+    head.appendChild(title);
+    card.appendChild(head);
+
+    // Body
+    const body = document.createElement('div');
+    body.className = 'phase-note-body';
+
+    const FIELDS = [
+      { key: 'dod',   label: 'Definition of Done', ph: 'Tiêu chí hoàn thành phase...' },
+      { key: 'scope', label: 'Scope',               ph: 'Các đầu việc / phạm vi của phase...' },
+    ];
+
+    FIELDS.forEach(({ key, label, ph: placeholder }) => {
+      const field = document.createElement('div');
+
+      const lbl = document.createElement('div');
+      lbl.className = 'phase-note-field-label';
+      lbl.textContent = label;
+
+      const text = document.createElement('div');
+      text.className = 'phase-note-text';
+      text.contentEditable = 'true';
+      text.dataset.ph = placeholder;
+      text.spellcheck = false;
+      // Set content (innerText handles \n → visual line breaks with pre-wrap)
+      if (ph[key]) text.innerText = ph[key];
+
+      let saveDebounce = null;
+      text.addEventListener('input', () => {
+        clearTimeout(saveDebounce);
+        saveDebounce = setTimeout(() => {
+          const p = phases.find(x => x.id === ph.id);
+          if (p) {
+            p[key] = text.innerText.trim();
+            saveState();
+          }
+        }, 800);
+      });
+
+      // Also save on blur immediately
+      text.addEventListener('blur', () => {
+        clearTimeout(saveDebounce);
+        const p = phases.find(x => x.id === ph.id);
+        if (p) {
+          p[key] = text.innerText.trim();
+          saveState();
+        }
+      });
+
+      field.appendChild(lbl);
+      field.appendChild(text);
+      body.appendChild(field);
+    });
+
+    card.appendChild(body);
+    wrap.appendChild(card);
+  });
+
+  el.appendChild(wrap);
+}
+
+// ════════════════════════════════════════════
+// PHASE RENAME
+// ════════════════════════════════════════════
+function openPhaseRenameModal(id) {
+  const ph = phases.find(p => p.id === id);
+  if (!ph) return;
+  editingPhaseId = id;
+  document.getElementById('phase-modal-title').textContent = `Sửa Phase`;
+  document.getElementById('f-phase-label').value = ph.label;
+  // Show delete button (always allow delete)
+  const delBtn = document.getElementById('btn-delete-phase');
+  if (delBtn) delBtn.style.display = '';
+  document.getElementById('phase-modal-overlay').classList.add('open');
+  setTimeout(() => {
+    const inp = document.getElementById('f-phase-label');
+    inp.focus();
+    inp.select();
+  }, 50);
+}
+
+function closePhaseModal() {
+  document.getElementById('phase-modal-overlay').classList.remove('open');
+  document.getElementById('f-phase-label').value = '';
+  editingPhaseId = null;
+}
+
+function closePhaseModalOut(e) {
+  if (e.target === document.getElementById('phase-modal-overlay')) closePhaseModal();
+}
+
+function submitPhaseRename() {
+  const newLabel = document.getElementById('f-phase-label').value.trim();
+  if (!newLabel) {
+    const inp = document.getElementById('f-phase-label');
+    inp.focus();
+    inp.style.borderColor = '#e24b4a';
+    setTimeout(() => inp.style.borderColor = '', 1500);
+    return;
+  }
+  const ph = phases.find(p => p.id === editingPhaseId);
+  if (ph) ph.label = newLabel;
+  closePhaseModal();
+  refreshPhaseSelect();
+  renderLegend();
+  buildTable();
+  renderPhaseNotes();
+  saveState();
+}
+
+// ════════════════════════════════════════════
+// ADD / DELETE PHASE
+// ════════════════════════════════════════════
+function addPhase() {
+  // Find first available start week (after all existing phases)
+  const usedEnds = phases.map(p => p.end);
+  const lastEnd  = usedEnds.length > 0 ? Math.max(...usedEnds) : -1;
+  const start    = lastEnd + 1;
+
+  if (start >= WEEKS.length) {
+    // No consecutive room — try to find any 1-week gap
+    const occupied = new Set();
+    phases.forEach(p => { for (let w = p.start; w <= p.end; w++) occupied.add(w); });
+    const freeWeek = WEEKS.findIndex((_, i) => !occupied.has(i));
+    if (freeWeek === -1) {
+      alert('Không còn tuần trống để thêm phase mới (12 tuần đã đầy).');
+      return;
+    }
+    // Use the first free week as a 1-week phase
+    const end = freeWeek;
+    const { color, bg, border } = PHASE_PALETTE[phases.length % PHASE_PALETTE.length];
+    const newId = 'ph_' + Date.now();
+    phases.push({ id: newId, label: 'Phase mới', color, bg, border, start: freeWeek, end, dod:'', scope:'' });
+    _finaliseAddPhase(newId);
+    return;
+  }
+
+  const end = Math.min(start + 1, WEEKS.length - 1); // default 2-week span
+  const { color, bg, border } = PHASE_PALETTE[phases.length % PHASE_PALETTE.length];
+  const newId = 'ph_' + Date.now();
+  phases.push({ id: newId, label: 'Phase mới', color, bg, border, start, end, dod:'', scope:'' });
+  _finaliseAddPhase(newId);
+}
+
+function _finaliseAddPhase(newId) {
+  saveState();
+  buildTable();
+  renderLegend();
+  renderPhaseNotes();
+  refreshPhaseSelect();
+  openPhaseRenameModal(newId); // immediately prompt to name it
+}
+
+function deletePhase(id) {
+  const ph = phases.find(p => p.id === id);
+  if (!ph) return;
+  if (!confirm(`Xóa phase "${ph.label}"?\nCác đầu việc đã xếp vào phase này sẽ không bị xóa.`)) return;
+  phases = phases.filter(p => p.id !== id);
+  closePhaseModal();
+  saveState();
+  buildTable();
+  renderLegend();
+  renderPhaseNotes();
+  refreshPhaseSelect();
+}
+
+function refreshPhaseSelect() {
+  const sel = document.getElementById('f-phase');
+  if (!sel) return;
+  const curVal = sel.value;
+  // Remove all options except the first placeholder
+  while (sel.options.length > 1) sel.remove(1);
+  phases.forEach(ph => {
+    const opt = document.createElement('option');
+    opt.value = ph.id;
+    opt.textContent = `${ph.label} (tuần ${ph.start + 1}–${ph.end + 1})`;
+    sel.appendChild(opt);
+  });
+  // Restore previous selection if still valid
+  if ([...sel.options].some(o => o.value === curVal)) sel.value = curVal;
+}
+
+// ════════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════════
+function openModal() {
+  editingId = null;
+  document.getElementById('modal-title').textContent  = 'Thêm đầu việc mới';
+  document.getElementById('btn-submit').textContent   = 'Thêm đầu việc →';
+  refreshGrpSelect();
+  refreshPhaseSelect();
+  document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('f-label').focus(), 50);
+}
+
+function openEditModal(id) {
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  editingId = id;
+
+  // Pre-fill form
+  refreshGrpSelect();
+  document.getElementById('f-label').value = t.label;
+  document.getElementById('f-grp').value   = t.grp;
+
+  // Tags
+  document.querySelectorAll('.tag-opt').forEach(b => {
+    b.classList.toggle('sel', t.tags.includes(b.dataset.tag));
+  });
+
+  // Phase: detect current phase from tlMap
+  const wi = tlMap[id]?.wi;
+  let currentPhaseId = '';
+  if (wi !== undefined) {
+    const ph = phases.find(p => p.start <= wi && wi <= p.end);
+    if (ph) currentPhaseId = ph.id;
+  }
+  refreshPhaseSelect();
+  document.getElementById('f-phase').value = currentPhaseId;
+
+  document.getElementById('modal-title').textContent = 'Chỉnh sửa đầu việc';
+  document.getElementById('btn-submit').textContent  = 'Lưu thay đổi →';
+  document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('f-label').focus(), 50);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.getElementById('f-label').value  = '';
+  document.getElementById('f-grp').value    = 'Tracking';
+  document.getElementById('f-phase').value  = '';
+  document.querySelectorAll('.tag-opt').forEach(b => b.classList.remove('sel'));
+  editingId = null;
+}
+
+function closeModalOut(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function toggleTag(btn) {
+  btn.classList.toggle('sel');
+}
+
+function submitTask() {
+  const label = document.getElementById('f-label').value.trim();
+  if (!label) {
+    document.getElementById('f-label').focus();
+    document.getElementById('f-label').style.borderColor = '#e24b4a';
+    setTimeout(() => document.getElementById('f-label').style.borderColor = '', 1500);
+    return;
+  }
+  const grp     = document.getElementById('f-grp').value;
+  const phaseId = document.getElementById('f-phase').value;
+  const tags    = [...document.querySelectorAll('.tag-opt.sel')].map(b => b.dataset.tag);
+
+  if (editingId) {
+    // ── EDIT mode ──
+    const t = tasks.find(x => x.id === editingId);
+    if (t) {
+      t.label = label;
+      t.grp   = grp;
+      t.tags  = tags;
+    }
+    // Update phase placement
+    if (phaseId) {
+      const ph = phases.find(p => p.id === phaseId);
+      // Only move to phase start if not already in this phase
+      const curWi = tlMap[editingId]?.wi;
+      const alreadyInPhase = curWi !== undefined && ph && curWi >= ph.start && curWi <= ph.end;
+      if (!alreadyInPhase && ph) tlMap[editingId] = { wi: ph.start, span: tlMap[editingId]?.span || 1 };
+    } else {
+      // Remove from timeline (back to sidebar)
+      delete tlMap[editingId];
+    }
+  } else {
+    // ── ADD mode ──
+    const id = 'custom_' + Date.now();
+    tasks.push({ id, label, grp, tags });
+    if (phaseId) {
+      const ph = phases.find(p => p.id === phaseId);
+      if (ph) tlMap[id] = { wi: ph.start };
+    }
+  }
+
+  closeModal();
+  buildTable();
+  renderSidebar();
+  updateStats();
+  saveState();
+}
+
+// ════════════════════════════════════════════
+// DELETE TASK
+// ════════════════════════════════════════════
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  delete tlMap[id];
+  buildTable();
+  renderSidebar();
+  updateStats();
+  saveState();
+}
+
+// ════════════════════════════════════════════
+// KEYBOARD
+// ════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal();
+    closePhaseModal();
+  }
+  if (e.key === 'Enter') {
+    if (document.getElementById('phase-modal-overlay').classList.contains('open')) {
+      submitPhaseRename();
+    } else if (document.getElementById('modal-overlay').classList.contains('open')) {
+      submitTask();
+    }
+  }
+});
+
+// ════════════════════════════════════════════
+// GO
+// ════════════════════════════════════════════
+init();
+</script>
+</body>
+</html>

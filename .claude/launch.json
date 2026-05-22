@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "timeline",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "-p", "3399", "main"],
+      "port": 3399
+    },
+    {
+      "name": "testing",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "-p", "3400", "testing"],
+      "port": 3400
+    }
+  ]
+}
